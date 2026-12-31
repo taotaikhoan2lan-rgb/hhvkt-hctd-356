@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hướng dẫn vẽ Hình chiếu thứ 3 & Trục đo 120° — Bài 3, 5, 6</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --card: #fff;
+    --ink: #111827;
+    --muted: #52627a;
+    --border: #d4dde8;
+    --accent: #0f62fe;
+    --accent-soft: #e8f1ff;
+    --ray: #0284c7;
+    --done: #059669;
+    --paper: #fdfefe;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .app {
+    max-width: 1480px; margin: 0 auto;
+    padding: 12px 14px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .topbar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar h1 { margin: 0; font-size: 16.5px; font-weight: 700; }
+  .tabs {
+    display: flex; gap: 4px; background: #f1f5f9;
+    padding: 3px; border-radius: 9px; border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none; background: transparent; padding: 7px 16px;
+    border-radius: 7px; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+
+  .stage {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px;
+  }
+  @media (max-width: 1080px) { .stage { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .panel-head {
+    padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .panel-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .badge {
+    font-size: 10.5px; font-weight: 600; padding: 2px 7px;
+    border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+  }
+  .tools { display: flex; gap: 5px; flex-wrap: wrap; }
+  .mbtn {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .mbtn.active { background: var(--accent-soft); color: var(--accent); border-color: #93c5fd; }
+
+  .cwrap { position: relative; height: 470px; background: var(--paper); }
+  @media (max-width: 640px) { .cwrap { height: 370px; } }
+  canvas { display: block; width: 100%; height: 100%; }
+  #isoCanvas { cursor: grab; touch-action: none; }
+  #isoCanvas:active { cursor: grabbing; }
+
+  .guide-strip {
+    border-top: 1px solid var(--border);
+    background: #f8fbff;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    min-height: 76px;
+  }
+  .guide-strip .g-head {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    color: var(--accent); letter-spacing: 0.03em; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .guide-list { margin: 0; padding-left: 16px; color: #1e293b; }
+  .guide-list li { margin: 2px 0; }
+  .guide-list b { color: #0f172a; }
+  .pt-chip {
+    display: inline-block; padding: 1px 5px; margin: 1px 2px 1px 0;
+    border-radius: 4px; background: #e0f2fe; color: #0369a1;
+    font-weight: 700; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .seg-chip {
+    display: inline-block; padding: 1px 6px; margin: 1px 3px 1px 0;
+    border-radius: 4px; background: #f1f5f9; border: 1px solid #cbd5e1;
+    color: #0f172a; font-weight: 700; font-size: 11.5px;
+  }
+  .seg-chip.dash { border-style: dashed; background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+
+  .controls {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .step-pills {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+  }
+  @media (max-width: 820px) { .step-pills { grid-template-columns: repeat(3, 1fr); } }
+  .pill {
+    border: 1px solid var(--border); background: #f8fafc; border-radius: 7px;
+    padding: 6px 8px; font-size: 11.5px; color: var(--muted);
+    cursor: pointer; text-align: left; position: relative; overflow: hidden;
+  }
+  .pill.active { background: var(--accent-soft); border-color: var(--accent); color: #0b44b5; font-weight: 700; }
+  .pill.done { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .pill-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: var(--accent); }
+  .pill.done .pill-bar { width: 100%; background: var(--done); }
+
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .transport { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 7px 16px; }
+  .spd {
+    display: flex; gap: 3px; background: #f1f5f9; padding: 3px;
+    border-radius: 7px; border: 1px solid var(--border);
+  }
+  .spd-btn {
+    border: none; background: transparent; padding: 4px 7px;
+    border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .spd-btn.active { background: #fff; color: var(--accent); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); }
+  .leg { display: flex; align-items: center; gap: 5px; }
+  .sw { width: 22px; height: 0; display: inline-block; }
+  .sw-solid { border-top: 2.4px solid #111827; }
+  .sw-hidden { border-top: 1.8px dashed #334155; }
+  .sw-center { border-top: 1.3px dashed #dc2626; }
+  .sw-ray { border-top: 1px solid #0284c7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>Hình chiếu thứ 3 &amp; Trục đo vuông góc đều (120°)</h1>
+    <div class="tabs">
+      <button class="tab-btn active" data-id="bai3">Bài 3</button>
+      <button class="tab-btn" data-id="bai5">Bài 5</button>
+      <button class="tab-btn" data-id="bai6">Bài 6</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- ORTHOGRAPHIC -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          3 Hình chiếu (HCĐ • HCC • HCB)
+          <span class="badge" id="orthoNote">Tỷ lệ (*)</span>
+        </div>
+        <div class="tools">
+          <button class="mbtn active" id="btnRays">Nét gióng liền mảnh</button>
+          <button class="mbtn active" id="btnPts">Tên điểm</button>
+          <button class="mbtn active" id="btnDims">Kích thước</button>
+        </div>
+      </div>
+      <div class="cwrap"><canvas id="orthoCanvas"></canvas></div>
+      <div class="guide-strip">
+        <div class="g-head">HCB — Gióng điểm &amp; Nối đoạn thẳng (<span id="hcbStepTag">B1/6</span>)</div>
+        <div id="hcbGuide"></div>
+      </div>
+    </div>
+
+    <!-- ISOMETRIC -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          Trục đo vuông góc đều (120°)
+          <span class="badge" id="isoBadge">p = q = r = 1</span>
+        </div>
+        <div class="tools">
+          <button class="mbtn active" id="btnBox">Trục &amp; Hộp bao</button>
+          <button class="mbtn active" id="btnIsoGuide">Mốc đo</button>
+          <button class="mbtn active" id="btnShade">Tô mặt</button>
+          <button class="mbtn" id="btnReset">↺ 120°</button>
+        </div>
+      </div>
+      <div class="cwrap"><canvas id="isoCanvas"></canvas></div>
+      <div class="guide-strip">
+        <div class="g-head">Trục đo 120° — Cách đo &amp; Dựng hình (<span id="isoStepTag">B1/6</span>)</div>
+        <div id="isoGuide"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="step-pills" id="stepPills"></div>
+    <div class="ctrl-row">
+      <div class="transport">
+        <button class="btn primary" id="btnPlay">⏸ Dừng</button>
+        <button class="btn" id="btnPrev">◀ Trước</button>
+        <button class="btn" id="btnNext">Tiếp ▶</button>
+        <button class="btn" id="btnRestart">↺</button>
+        <div class="spd">
+          <button class="spd-btn" data-spd="0.5">0.5x</button>
+          <button class="spd-btn active" data-spd="1">1x</button>
+          <button class="spd-btn" data-spd="1.5">1.5x</button>
+          <button class="spd-btn" data-spd="2">2x</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg"><i class="sw sw-solid"></i>Liền đậm (thấy)</span>
+        <span class="leg"><i class="sw sw-hidden"></i>Nét đứt (khuất)</span>
+        <span class="leg"><i class="sw sw-center"></i>Đường tâm</span>
+        <span class="leg"><i class="sw sw-ray"></i>Nét gióng liền mảnh</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 3D MATH
+  // =========================================================================
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+  const centroid = (pts) => {
+    let x = 0, y = 0, z = 0;
+    for (const p of pts) { x += p[0]; y += p[1]; z += p[2]; }
+    const n = pts.length || 1;
+    return [x/n, y/n, z/n];
+  };
+  const polyNormal = (pts) => pts.length < 3 ? [0,0,1] : norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+
+  // edges: null = stroke all boundary; array of [i,j] = stroke ONLY those pairs
+  function makeFace(pts, opts = {}) {
+    let p = pts.slice();
+    let e = opts.edges ? opts.edges.map(x => x.slice()) : null;
+    if (opts.outward && dot(polyNormal(p), opts.outward) < 0) {
+      p.reverse();
+      if (e) {
+        const n = p.length;
+        e = e.map(([i, j]) => [n - 1 - i, n - 1 - j]);
+      }
+    }
+    return { pts: p, normal: polyNormal(p), step: opts.step ?? 1, edges: e };
+  }
+
+  const ISO_AZ = Math.atan2(-1, -1);     // -135° (+X up-right 30°, +Y up-left 30°, +Z up)
+  const ISO_EL = Math.atan(1 / Math.SQRT2);
+
+  function camBasis(az, el) {
+    const eye = [Math.cos(el)*Math.cos(az), Math.cos(el)*Math.sin(az), Math.sin(el)];
+    const fwd = [-eye[0], -eye[1], -eye[2]];
+    const right = norm(cross(fwd, [0, 0, 1]));
+    const up = norm(cross(right, fwd));
+    return { fwd, right, up };
+  }
+
+  // Helper to build named point annotations across HCĐ, HCC, HCB
+  // p = { name, x, y, z, step, showHCD?, showHCC?, ox?, oy?, d1?, d2?, d3? }
+  //   d1/d2/d3 = [dx, dy] label offsets in px on HCĐ / HCB / HCC
+  // =========================================================================
+  // BÀI 3 — 56 × 36 × 58 (tỷ lệ chuẩn theo đề)
+  // =========================================================================
+  function buildBai3() {
+    const X = 28, Y = 18, H = 58;
+    const fY = 6, fH = 20, aX = 20, aH = 10;
+    const mH = 42, R = 16, xTop = 12, sY = 9, sZ = 45;
+    const xCut = 28 - Math.sqrt(R*R - (H - sZ)*(H - sZ)); // 18.6726
+
+    const arcR = (zEnd, n = 16) => {
+      const a0 = -Math.PI / 2;
+      const a1 = -Math.PI / 2 - Math.acos((H - zEnd) / R);
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + (a1 - a0) * (i / n);
+        out.push([X + R * Math.cos(a), H + R * Math.sin(a)]);
+      }
+      return out;
+    };
+    const arcL = (zEnd, n = 16) => {
+      const a0 = -Math.PI / 2;
+      const a1 = -Math.PI / 2 + Math.acos((H - zEnd) / R);
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + (a1 - a0) * (i / n);
+        out.push([-X + R * Math.cos(a), H + R * Math.sin(a)]);
+      }
+      return out;
+    };
+
+    const faces = [];
+
+    // --- Feet & bridge (step 2), NO coplanar seam at x=±20, z=10..20 ---
+    const footFrontBack = [
+      [-X, 0], [-aX, 0], [-aX, aH], [aX, aH], [aX, 0], [X, 0], [X, fH], [-X, fH]
+    ];
+    faces.push(makeFace(footFrontBack.map(([x, z]) => [x, -fY, z]), { outward: [0, -1, 0], step: 2 }));
+    faces.push(makeFace(footFrontBack.map(([x, z]) => [x,  fY, z]), { outward: [0,  1, 0], step: 2 }));
+    // Outer leg sides & bottom & arch inner faces
+    faces.push(makeFace([[-X,-fY,0],[-X,fY,0],[-X,fY,fH],[-X,-fY,fH]], { outward: [-1,0,0], step: 2 }));
+    faces.push(makeFace([[ X,-fY,0],[ X,fY,0],[ X,fY,fH],[ X,-fY,fH]], { outward: [ 1,0,0], step: 2 }));
+    faces.push(makeFace([[-X,-fY,0],[-aX,-fY,0],[-aX,fY,0],[-X,fY,0]], { outward: [0,0,-1], step: 2 }));
+    faces.push(makeFace([[aX,-fY,0],[X,-fY,0],[X,fY,0],[aX,fY,0]], { outward: [0,0,-1], step: 2 }));
+    faces.push(makeFace([[-aX,-fY,0],[-aX,fY,0],[-aX,fY,aH],[-aX,-fY,aH]], { outward: [ 1,0,0], step: 2 }));
+    faces.push(makeFace([[ aX,-fY,0],[ aX,fY,0],[ aX,fY,aH],[ aX,-fY,aH]], { outward: [-1,0,0], step: 2 }));
+    faces.push(makeFace([[-aX,-fY,aH],[aX,-fY,aH],[aX,fY,aH],[-aX,fY,aH]], { outward: [0,0,-1], step: 2 }));
+
+    // --- Middle block bottom & left/right faces (step 2) ---
+    faces.push(makeFace([[-X,-Y,fH],[X,-Y,fH],[X,Y,fH],[-X,Y,fH]], { outward: [0,0,-1], step: 2 }));
+    // Left/right faces of middle block (x = ±X, z = fH..mH)
+    faces.push(makeFace([[-X,-Y,fH],[-X,Y,fH],[-X,Y,mH],[-X,-Y,mH]], { outward: [-1,0,0], step: 2 }));
+    faces.push(makeFace([[ X,-Y,fH],[ X,Y,fH],[ X,Y,mH],[ X,-Y,mH]], { outward: [ 1,0,0], step: 2 }));
+
+    // Merged outer front & back faces (y = ±Y) — NO coplanar seam line at z = mH!
+    const rFull = arcR(H, 16);
+    const lFull = arcL(H, 16).reverse(); // (-xTop,H) -> (-X,mH)
+    const fullOuterXZ = [
+      [-X, fH], [X, fH],
+      ...rFull,
+      [-xTop, H],
+      ...lFull.slice(1)
+    ];
+    // Wait: remove duplicate (X, mH) from rFull[0] vs [X, fH] -> keep clean
+    const outerClean = [
+      [-X, fH], [X, fH], [X, mH],
+      ...rFull.slice(1),
+      [-xTop, H],
+      ...lFull.slice(1)
+    ];
+    faces.push(makeFace(outerClean.map(([x, z]) => [x, -Y, z]), { outward: [0, -1, 0], step: 3 }));
+    faces.push(makeFace(outerClean.map(([x, z]) => [x,  Y, z]), { outward: [0,  1, 0], step: 3 }));
+
+    // Outer middle front/back lower part for step 2 preview ONLY (hidden once step 3 replaces cleanly!)
+    faces.push(makeFace([[-X,-Y,fH],[X,-Y,fH],[X,-Y,mH],[-X,-Y,mH]], { outward:[0,-1,0], step:2, maxStep:2 }));
+    faces.push(makeFace([[-X, Y,fH],[X, Y,fH],[X, Y,mH],[-X, Y,mH]], { outward:[0, 1,0], step:2, maxStep:2 }));
+
+    // Top flat faces of both ears (z=H)
+    faces.push(makeFace([[-xTop,-Y,H],[xTop,-Y,H],[xTop,-sY,H],[-xTop,-sY,H]], { outward:[0,0,1], step:3 }));
+    faces.push(makeFace([[-xTop, sY,H],[xTop, sY,H],[xTop, Y,H],[-xTop, Y,H]], { outward:[0,0,1], step:3 }));
+
+    // Concave cylinder strips on ears (no internal seam strokes!)
+    function addEarArc(y0, y1, step) {
+      const rr = arcR(H, 16);
+      for (let i = 0; i < rr.length - 1; i++) {
+        const [xa, za] = rr[i], [xb, zb] = rr[i+1];
+        const mx = (xa+xb)/2, mz = (za+zb)/2;
+        const e = [];
+        if (i === 0) e.push([0,1]);
+        if (i === rr.length - 2) e.push([2,3]);
+        faces.push(makeFace([[xa,y0,za],[xa,y1,za],[xb,y1,zb],[xb,y0,zb]], { outward:[X-mx,0,H-mz], step, edges:e }));
+      }
+      const ll = arcL(H, 16);
+      for (let i = 0; i < ll.length - 1; i++) {
+        const [xa, za] = ll[i], [xb, zb] = ll[i+1];
+        const mx = (xa+xb)/2, mz = (za+zb)/2;
+        const e = [];
+        if (i === 0) e.push([0,1]);
+        if (i === ll.length - 2) e.push([2,3]);
+        faces.push(makeFace([[xa,y0,za],[xa,y1,za],[xb,y1,zb],[xb,y0,zb]], { outward:[-X-mx,0,H-mz], step, edges:e }));
+      }
+    }
+    addEarArc(-Y, -sY, 3);
+    addEarArc( sY,  Y, 3);
+
+    // Center slot floor (z=sZ, y in [-sY, sY]) & low arc segments (z: mH..sZ)
+    faces.push(makeFace([[-xCut,-sY,sZ],[xCut,-sY,sZ],[xCut,sY,sZ],[-xCut,sY,sZ]], { outward:[0,0,1], step:4 }));
+    const rLow = arcR(sZ, 8), lLow = arcL(sZ, 8);
+    for (let i = 0; i < rLow.length - 1; i++) {
+      const [xa, za] = rLow[i], [xb, zb] = rLow[i+1];
+      const e = [];
+      if (i === 0) e.push([0,1]);
+      if (i === rLow.length - 2) e.push([2,3]);
+      faces.push(makeFace([[xa,-sY,za],[xa,sY,za],[xb,sY,zb],[xb,-sY,zb]], { outward:[X-(xa+xb)/2,0,H-(za+zb)/2], step:4, edges:e }));
+    }
+    for (let i = 0; i < lLow.length - 1; i++) {
+      const [xa, za] = lLow[i], [xb, zb] = lLow[i+1];
+      const e = [];
+      if (i === 0) e.push([0,1]);
+      if (i === lLow.length - 2) e.push([2,3]);
+      faces.push(makeFace([[xa,-sY,za],[xa,sY,za],[xb,sY,zb],[xb,-sY,zb]], { outward:[-X-(xa+xb)/2,0,H-(za+zb)/2], step:4, edges:e }));
+    }
+
+    // Inner vertical U-slot walls (y = ±sY, z: sZ..H — clipped cleanly so NO overlap below sZ!)
+    const rUp = (() => {
+      const a0 = -Math.PI/2 - Math.acos((H - sZ)/R), a1 = -Math.PI;
+      const o = [];
+      for (let i = 0; i <= 12; i++) { const a = a0 + (a1-a0)*(i/12); o.push([X+R*Math.cos(a), H+R*Math.sin(a)]); }
+      return o;
+    })();
+    const lUp = (() => {
+      const a0 = 0, a1 = -Math.PI/2 + Math.acos((H - sZ)/R);
+      const o = [];
+      for (let i = 0; i <= 12; i++) { const a = a0 + (a1-a0)*(i/12); o.push([-X+R*Math.cos(a), H+R*Math.sin(a)]); }
+      return o;
+    })();
+    const slotWall = [[-xCut, sZ], [xCut, sZ], ...rUp.slice(1), [-xTop, H], ...lUp.slice(1)];
+    faces.push(makeFace(slotWall.map(([x, z]) => [x, -sY, z]), { outward: [0,  1, 0], step: 4 }));
+    faces.push(makeFace(slotWall.map(([x, z]) => [x,  sY, z]), { outward: [0, -1, 0], step: 4 }));
+
+    // Add maxStep support cleanly
+    faces[faces.length - 2 - (rLow.length-1) - (lLow.length-1) - 1 - 16*4 - 2 - 2].maxStep = 2;
+    faces[faces.length - 2 - (rLow.length-1) - (lLow.length-1) - 1 - 16*4 - 2 - 1].maxStep = 2;
+
+    // 2D Orthographic
+    const hcd = [
+      { t:'poly', pts:[[-X,0],[-aX,0],[-aX,aH],[aX,aH],[aX,0],[X,0],[X,mH]], cls:'solid' },
+      { t:'arc', cx:X, cy:H, r:R, a0:-Math.PI/2, a1:-Math.PI, cls:'solid' },
+      { t:'line', x1:xTop, y1:H, x2:-xTop, y2:H, cls:'solid' },
+      { t:'arc', cx:-X, cy:H, r:R, a0:0, a1:-Math.PI/2, cls:'solid' },
+      { t:'line', x1:-X, y1:mH, x2:-X, y2:0, cls:'solid' },
+      { t:'line', x1:-X, y1:fH, x2:X, y2:fH, cls:'solid' },
+      { t:'line', x1:-xCut, y1:sZ, x2:xCut, y2:sZ, cls:'hidden' },
+      { t:'line', x1:0, y1:-4, x2:0, y2:H+5, cls:'center' }
+    ];
+    const hcc = [
+      { t:'poly', pts:[[fY,0],[-fY,0],[-fY,fH],[-Y,fH],[-Y,H],[-sY,H],[-sY,sZ],[sY,sZ],[sY,H],[Y,H],[Y,fH],[fY,fH],[fY,0]], cls:'solid' },
+      { t:'line', x1:-Y, y1:mH, x2:Y, y2:mH, cls:'solid' },
+      { t:'line', x1:-fY, y1:aH, x2:fY, y2:aH, cls:'hidden' },
+      { t:'line', x1:0, y1:-4, x2:0, y2:H+5, cls:'center' }
+    ];
+    const hcbSteps = [
+      { step: 1, items: [
+        { t:'rect', x:-X, y:-Y, w:2*X, h:2*Y, cls:'construct' },
+        { t:'line', x1:-X-5, y1:0, x2:X+5, y2:0, cls:'center' },
+        { t:'line', x1:0, y1:-Y-5, x2:0, y2:Y+5, cls:'center' }
+      ]},
+      { step: 2, items: [
+        { t:'rect', x:-X, y:-Y, w:2*X, h:2*Y, cls:'solid' }
+      ]},
+      { step: 3, items: [
+        { t:'line', x1:-xTop, y1:Y, x2:-xTop, y2:sY, cls:'solid' },
+        { t:'line', x1: xTop, y1:Y, x2: xTop, y2:sY, cls:'solid' },
+        { t:'line', x1:-xTop, y1:-sY, x2:-xTop, y2:-Y, cls:'solid' },
+        { t:'line', x1: xTop, y1:-sY, x2: xTop, y2:-Y, cls:'solid' }
+      ]},
+      { step: 4, items: [
+        { t:'line', x1:-xCut, y1:sY, x2:xCut, y2:sY, cls:'solid' },
+        { t:'line', x1:-xCut, y1:-sY, x2:xCut, y2:-sY, cls:'solid' },
+        { t:'line', x1:-xCut, y1:-sY, x2:-xCut, y2:sY, cls:'solid' },
+        { t:'line', x1: xCut, y1:-sY, x2: xCut, y2:sY, cls:'solid' }
+      ]},
+      { step: 5, items: [
+        { t:'line', x1:-X, y1:fY, x2:X, y2:fY, cls:'hidden' },
+        { t:'line', x1:-X, y1:-fY, x2:X, y2:-fY, cls:'hidden' },
+        { t:'line', x1:-aX, y1:-fY, x2:-aX, y2:fY, cls:'hidden' },
+        { t:'line', x1: aX, y1:-fY, x2: aX, y2:fY, cls:'hidden' }
+      ]}
+    ];
+
+    // Named points for projection rays & step labels
+    const points = [
+      // Step 1
+      { name:'A', step:1, x:-X, y: Y, z:mH, hcd:[-10,-2], hcb:[-9,-8], hcc:[-10,-4] },
+      { name:'B', step:1, x: X, y: Y, z:mH, hcd:[10,-2],  hcb:[9,-8],  hcc:null },
+      { name:'C', step:1, x: X, y:-Y, z:mH, hcd:null,     hcb:[9,9],   hcc:[10,-4] },
+      { name:'D', step:1, x:-X, y:-Y, z:mH, hcd:null,     hcb:[-9,9],  hcc:null },
+      // Step 3
+      { name:'E', step:3, x:-xTop, y: Y, z:H, hcd:[-8,-7], hcb:[-8,-8], hcc:null },
+      { name:'F', step:3, x:-xTop, y:sY, z:H, hcd:null,    hcb:[-8,8],  hcc:[-8,-7] },
+      { name:'G', step:3, x: xTop, y: Y, z:H, hcd:[8,-7],  hcb:[8,-8],  hcc:null },
+      { name:'H', step:3, x: xTop, y:sY, z:H, hcd:null,    hcb:[8,8],   hcc:null },
+      { name:"E'",step:3, x:-xTop, y:-Y, z:H, hcd:null,    hcb:[-8,9],  hcc:null },
+      { name:"F'",step:3, x:-xTop, y:-sY,z:H, hcd:null,    hcb:[-8,-8], hcc:[8,-7] },
+      { name:"G'",step:3, x: xTop, y:-Y, z:H, hcd:null,    hcb:[8,9],   hcc:null },
+      { name:"H'",step:3, x: xTop, y:-sY,z:H, hcd:null,    hcb:[8,-8],  hcc:null },
+      // Step 4
+      { name:'I', step:4, x:-xCut, y: sY, z:sZ, hcd:[-9,-6], hcb:[-9,-7], hcc:[-8,8] },
+      { name:'J', step:4, x: xCut, y: sY, z:sZ, hcd:[9,-6],  hcb:[9,-7],  hcc:null },
+      { name:'K', step:4, x: xCut, y:-sY, z:sZ, hcd:null,    hcb:[9,8],   hcc:[8,8] },
+      { name:'L', step:4, x:-xCut, y:-sY, z:sZ, hcd:null,    hcb:[-9,8],  hcc:null },
+      // Step 5
+      { name:'M', step:5, x:-X,  y: fY, z:0,  hcd:null,     hcb:[-9,-6], hcc:[-9,7] },
+      { name:'N', step:5, x: X,  y: fY, z:0,  hcd:null,     hcb:[9,-6],  hcc:null },
+      { name:'P', step:5, x: X,  y:-fY, z:0,  hcd:null,     hcb:[9,8],   hcc:[9,7] },
+      { name:'Q', step:5, x:-X,  y:-fY, z:0,  hcd:null,     hcb:[-9,8],  hcc:null },
+      { name:'R', step:5, x:-aX, y: fY, z:aH, hcd:[-8,6],   hcb:[-8,-7], hcc:null },
+      { name:'S', step:5, x:-aX, y:-fY, z:aH, hcd:null,     hcb:[-8,9],  hcc:null },
+      { name:'T', step:5, x: aX, y: fY, z:aH, hcd:[8,6],    hcb:[8,-7],  hcc:null },
+      { name:'U', step:5, x: aX, y:-fY, z:aH, hcd:null,     hcb:[8,9],   hcc:null }
+    ];
+
+    const raysByStep = {
+      1: [
+        { from:'hcd', x:-X, z:0 }, { from:'hcd', x:X, z:0 },
+        { from:'hcc', y:Y, z:fH }, { from:'hcc', y:-Y, z:fH }
+      ],
+      3: [
+        { from:'hcd', x:-xTop, z:H }, { from:'hcd', x:xTop, z:H },
+        { from:'hcc', y:sY, z:sZ }, { from:'hcc', y:-sY, z:sZ }
+      ],
+      4: [
+        { from:'hcd', x:-xCut, z:sZ }, { from:'hcd', x:xCut, z:sZ },
+        { from:'hcc', y:sY, z:sZ }, { from:'hcc', y:-sY, z:sZ }
+      ],
+      5: [
+        { from:'hcd', x:-aX, z:0 }, { from:'hcd', x:aX, z:0 },
+        { from:'hcc', y:fY, z:0 }, { from:'hcc', y:-fY, z:0 }
+      ]
+    };
+
+    const dims = [
+      { view:'hcd', x1:-X, y1:0, x2:X, y2:0, off:-8, text:'56*' },
+      { view:'hcd', x1:X, y1:0, x2:X, y2:H, off:8, text:'58*' },
+      { view:'hcc', x1:Y, y1:0, x2:-Y, y2:0, off:-8, text:'36*' },
+      { view:'hcc', x1:sY, y1:H, x2:-sY, y2:H, off:6.5, text:'18*' }
+    ];
+
+    const isoOverlays = (step) => {
+      const lines = [], pts = [], arcs = [];
+      if (step === 2) {
+        pts.push({ p:[-X,-fY,0], t:'y=-6' }, { p:[X,-fY,0], t:'56' });
+        pts.push({ p:[-aX,-fY,aH], t:'h=10' }, { p:[X,-fY,fH], t:'z=20' });
+        lines.push({ a:[-X,-fY,fH], b:[-X,fY,fH] });
+      }
+      if (step === 3) {
+        // Center of concave quarter-circle R16 on front ear (-Y)
+        pts.push({ p:[-X,-Y,H], t:'O₁(R16)' }, { p:[X,-Y,H], t:'O₂(R16)' });
+        pts.push({ p:[-xTop,-Y,H], t:'-12' }, { p:[xTop,-Y,H], t:'+12' });
+        lines.push({ a:[-X,-Y,H], b:[-X,-Y,mH], cls:'ray' });
+        lines.push({ a:[-X,-Y,H], b:[-xTop,-Y,H], cls:'ray' });
+        lines.push({ a:[X,-Y,H], b:[X,-Y,mH], cls:'ray' });
+        lines.push({ a:[X,-Y,H], b:[xTop,-Y,H], cls:'ray' });
+      }
+      if (step === 4) {
+        pts.push({ p:[-xCut,-sY,sZ], t:'-18,7' }, { p:[xCut,-sY,sZ], t:'+18,7' });
+        pts.push({ p:[0,-sY,sZ], t:'z=45' });
+        lines.push({ a:[-xCut,-sY,sZ], b:[xCut,-sY,sZ], cls:'ray' });
+        lines.push({ a:[-xCut,sY,sZ], b:[xCut,sY,sZ], cls:'ray' });
+      }
+      if (step === 5) {
+        lines.push({ a:[-X,-fY,0], b:[X,-fY,0], cls:'dash' });
+        lines.push({ a:[-aX,-fY,aH], b:[aX,-fY,aH], cls:'dash' });
+        pts.push({ p:[0,-fY,0], t:'Đế 12×40' });
+      }
+      return { lines, pts, arcs };
+    };
+
+    const steps = [
+      {
+        short: 'Khung bao',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">A₁</span>, <span class="pt-chip">B₁</span> (HCĐ) ∩ <span class="pt-chip">A₃</span>, <span class="pt-chip">C₃</span> (HCC qua 45°) → <span class="pt-chip">A₂ B₂ C₂ D₂</span>.</li>
+          <li>Nối mảnh: <span class="seg-chip">A₂–B₂–C₂–D₂–A₂</span> (56×36). Kẻ trục đối xứng.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Kẻ 3 trục <b>O'X', O'Y', O'Z'</b> lệch nhau <b>120°</b> (p=q=r=1).</li>
+          <li>Đo <b>56</b> theo O'X', <b>36</b> theo O'Y', <b>58</b> theo O'Z' → dựng hộp bao nét mảnh.</li>
+        </ul>`
+      },
+      {
+        short: 'Đế & thân',
+        hcb: `<ul class="guide-list">
+          <li>Mặt trên khối giữa bao kín khung 56×36.</li>
+          <li>Tô đậm: <span class="seg-chip">A₂–B₂–C₂–D₂–A₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đo từ đáy lên <b>z=20</b> (khối giữa z=20→42, rộng 36).</li>
+          <li>Giữa đáy đo <b>y=±6</b> (rộng 12); khoét rãnh gầm <b>x=±20</b>, cao <b>10</b>.</li>
+        </ul>`
+      },
+      {
+        short: 'Cung R16',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">E₁, G₁</span> (x=±12) ∩ <span class="pt-chip">F₃, F'₃</span> (y=±9) → <span class="pt-chip">E₂, F₂, G₂, H₂</span> và <span class="pt-chip">E'₂, F'₂, G'₂, H'₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">E₂–F₂</span> <span class="seg-chip">G₂–H₂</span> <span class="seg-chip">E'₂–F'₂</span> <span class="seg-chip">G'₂–H'₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Trên 2 tai bên (z=42→58), định tâm <b>O₁, O₂</b> tại (±28, y, 58).</li>
+          <li>Dựng cung elip <b>R16</b> nối (28,42)→(12,58) (và đối xứng trái); bỏ nét thừa ở z=42.</li>
+        </ul>`
+      },
+      {
+        short: 'Rãnh U',
+        hcb: `<ul class="guide-list">
+          <li>Gióng giao điểm nét đứt <span class="pt-chip">I₁, J₁</span> (x≈±18,7) ∩ <span class="pt-chip">I₃, K₃</span> (y=±9) → <span class="pt-chip">I₂ J₂ K₂ L₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">I₂–J₂–K₂–L₂–I₂</span> (dừng đúng ở I₂, J₂, K₂, L₂).</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Giữa đỉnh đo <b>y=±9</b> (rộng 18), hạ sâu <b>13</b> xuống <b>z=45</b>.</li>
+          <li>Cắt 2 vách đứng tại y=±9; nối đáy phẳng rãnh từ x=-18,7 đến +18,7.</li>
+        </ul>`
+      },
+      {
+        short: 'Nét khuất',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">M₃, P₃</span> (y=±6) → <span class="pt-chip">M₂ N₂ P₂ Q₂</span>; gióng <span class="pt-chip">R₁, T₁</span> (x=±20) → <span class="pt-chip">R₂ S₂ T₂ U₂</span>.</li>
+          <li>Nối đứt: <span class="seg-chip dash">M₂–N₂</span> <span class="seg-chip dash">Q₂–P₂</span> <span class="seg-chip dash">R₂–S₂</span> <span class="seg-chip dash">T₂–U₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Phần đế 12×40 và rãnh gầm cao 10 bị che khuất hoàn toàn phía sau khối giữa.</li>
+          <li>Kiểm tra: không vẽ nét khuất lên mặt thấy trên bản trục đo chuẩn.</li>
+        </ul>`
+      },
+      {
+        short: 'Hoàn thiện',
+        hcb: `<ul class="guide-list">
+          <li>Xóa nét gióng phụ, tô đậm nét thấy, giữ nét đứt + trục đối xứng.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Ẩn hộp bao, tô đậm toàn bộ giao tuyến. Kéo chuột để xoay kiểm tra 3D.</li>
+        </ul>`
+      }
+    ];
+
+    return { name:'Bài 3', note:'Tỷ lệ (*) 56×36×58', bounds:{x0:-X,x1:X,y0:-Y,y1:Y,z0:0,z1:H}, isoCenter:[0,0,H/2],
+      faces, hcd, hcc, hcbSteps, points, raysByStep, dims, isoOverlays, steps };
+  }
+
+  // =========================================================================
+  // BÀI 5 — 34 × 34 × 48, R12, rãnh U 8 × 18
+  // =========================================================================
+  function buildBai5() {
+    const L = 34, W = 34, HY = 17, H = 48;
+    const wMid = 9, sY = 4, sZ = 30, aR = 12, xS = 22, xHit = 5.5;
+    const zSl = (x) => 24 + (24 / 22) * x;
+    const z17 = zSl(17); // 42.5455
+    const zA = (x) => { const d = x - 17; return Math.abs(d) >= aR ? 0 : Math.sqrt(aR*aR - d*d); };
+
+    const faces = [];
+
+    // Left vertical face x=0 (y:-9..9, z:0..24)
+    faces.push(makeFace([[0,-wMid,0],[0,wMid,0],[0,wMid,24],[0,-wMid,24]], { outward:[-1,0,0], step:2 }));
+    // Right vertical face x=34 — split around U-slot, NO seam at y=±4 for z=0..30!
+    faces.push(makeFace([[L,-HY,0],[L,-sY,0],[L,-sY,H],[L,-HY,H]], { outward:[1,0,0], step:2, edges:[[0,1],[1,2],[2,3],[3,0]] }));
+    // Oops: suppress seam [1,2] (y=-sY, z=0..sZ) cleanly by splitting right face cleanly into 3 non-seamed parts:
+    faces.pop();
+    faces.push(makeFace([[L,-HY,0],[L,-sY,0],[L,-sY,sZ],[L,-HY,sZ]], { outward:[1,0,0], step:2, edges:[[0,1],[3,0]] }));
+    faces.push(makeFace([[L,-sY,0],[L, sY,0],[L, sY,sZ],[L,-sY,sZ]], { outward:[1,0,0], step:2, edges:[[0,1],[2,3]] }));
+    faces.push(makeFace([[L, sY,0],[L, HY,0],[L, HY,sZ],[L, sY,sZ]], { outward:[1,0,0], step:2, edges:[[0,1],[1,2]] }));
+    faces.push(makeFace([[L,-HY,sZ],[L,-sY,sZ],[L,-sY,H],[L,-HY,H]], { outward:[1,0,0], step:4, edges:[[1,2],[2,3],[3,0]] }));
+    faces.push(makeFace([[L, sY,sZ],[L, HY,sZ],[L, HY,H],[L, sY,H]], { outward:[1,0,0], step:4, edges:[[1,2],[2,3],[3,0]] }));
+
+    // Bottom feet
+    faces.push(makeFace([[0,-wMid,0],[5,-wMid,0],[5,wMid,0],[0,wMid,0]], { outward:[0,0,-1], step:2 }));
+    faces.push(makeFace([[29,-HY,0],[L,-HY,0],[L,HY,0],[29,HY,0]], { outward:[0,0,-1], step:2 }));
+
+    // Arch underside (NO seam at x=17 inside y:-9..9!)
+    function addArch(x0, x1, y0, y1, step, n = 10, e0 = false, e1 = false) {
+      for (let i = 0; i < n; i++) {
+        const xa = x0 + (x1-x0)*(i/n), xb = x0 + (x1-x0)*((i+1)/n);
+        const za = zA(xa), zb = zA(xb);
+        const e = [];
+        if (i === 0 && e0) e.push([0,1]);
+        if (i === n-1 && e1) e.push([2,3]);
+        faces.push(makeFace([[xa,y0,za],[xa,y1,za],[xb,y1,zb],[xb,y0,zb]],
+          { outward:[17-(xa+xb)/2, 0, -(za+zb)/2], step, edges:e }));
+      }
+    }
+    addArch(5, 17, -wMid, wMid, 3, 10, true, false);
+    addArch(17, 29, -HY, HY, 3, 10, false, true);
+
+    // Side faces narrow (y=±9, x:0..17) & rear wide wings (y=±17, x:17..34)
+    const aF = [], aB = [];
+    for (let i = 0; i <= 10; i++) aF.push([5 + 12*(i/10), zA(5 + 12*(i/10))]);
+    for (let i = 0; i <= 10; i++) aB.push([17 + 12*(i/10), zA(17 + 12*(i/10))]);
+    const fXZ = [[0,0],[5,0],...aF.slice(1),[17,z17],[0,24]];
+    faces.push(makeFace(fXZ.map(([x,z]) => [x,-wMid,z]), { outward:[0,-1,0], step:3 }));
+    faces.push(makeFace(fXZ.map(([x,z]) => [x, wMid,z]), { outward:[0, 1,0], step:3 }));
+    // Step 2 preview without arch (so step 3 cuts R12 visibly!)
+    const fXZnoA = [[0,0],[17,0],[17,z17],[0,24]];
+    const bXZnoA = [[17,0],[L,0],[L,H],[xS,H],[17,z17]];
+    const p1 = makeFace(fXZnoA.map(([x,z]) => [x,-wMid,z]), { outward:[0,-1,0], step:2 }); p1.maxStep = 2; faces.push(p1);
+    const p2 = makeFace(fXZnoA.map(([x,z]) => [x, wMid,z]), { outward:[0, 1,0], step:2 }); p2.maxStep = 2; faces.push(p2);
+    const p3 = makeFace(bXZnoA.map(([x,z]) => [x,-HY,z]),   { outward:[0,-1,0], step:2 }); p3.maxStep = 2; faces.push(p3);
+    const p4 = makeFace(bXZnoA.map(([x,z]) => [x, HY,z]),   { outward:[0, 1,0], step:2 }); p4.maxStep = 2; faces.push(p4);
+
+    const bXZ = [...aB,[29,0],[L,0],[L,H],[xS,H],[17,z17]];
+    faces.push(makeFace(bXZ.map(([x,z]) => [x,-HY,z]), { outward:[0,-1,0], step:3 }));
+    faces.push(makeFace(bXZ.map(([x,z]) => [x, HY,z]), { outward:[0, 1,0], step:3 }));
+
+    // Front vertical step faces of wings at x=17 (z: 12..z17)
+    faces.push(makeFace([[17,-HY,12],[17,-wMid,12],[17,-wMid,z17],[17,-HY,z17]], { outward:[-1,0,0], step:2 }));
+    faces.push(makeFace([[17, wMid,12],[17, HY,12],[17, HY,z17],[17, wMid,z17]], { outward:[-1,0,0], step:2 }));
+
+    // Sloped top surface — ZERO coplanar seam lines at x=5.5 (outside slot) & x=17 (y∈[-9,-4]∪[4,9])!
+    faces.push(makeFace([[0,-wMid,24],[xHit,-wMid,sZ],[xHit,wMid,sZ],[0,wMid,24]],
+      { outward:[-24,0,22], step:2, edges:[[0,1],[2,3],[3,0]] }));
+    // Flanking slope bands x: 5.5..17 (only outer y=±9 & inner slot wall y=±4!)
+    faces.push(makeFace([[xHit,-wMid,sZ],[17,-wMid,z17],[17,-sY,z17],[xHit,-sY,sZ]],
+      { outward:[-24,0,22], step:2, edges:[[0,1],[2,3]] }));
+    faces.push(makeFace([[xHit, sY,sZ],[17, sY,z17],[17, wMid,z17],[xHit, wMid,sZ]],
+      { outward:[-24,0,22], step:2, edges:[[0,1],[2,3]] }));
+    // Rear wide slope x: 17..22 (NO seam at y=±9; stroke x=17 only from y=±9..±17 via wing face above!)
+    faces.push(makeFace([[17,-HY,z17],[xS,-HY,H],[xS,-sY,H],[17,-sY,z17]],
+      { outward:[-24,0,22], step:2, edges:[[0,1],[1,2],[2,3]] }));
+    faces.push(makeFace([[17, sY,z17],[xS, sY,H],[xS, HY,H],[17, HY,z17]],
+      { outward:[-24,0,22], step:2, edges:[[0,1],[1,2],[2,3]] }));
+
+    // Flat top at z=48 (x: 22..34)
+    faces.push(makeFace([[xS,-HY,H],[L,-HY,H],[L,-sY,H],[xS,-sY,H]], { outward:[0,0,1], step:2 }));
+    faces.push(makeFace([[xS, sY,H],[L, sY,H],[L, HY,H],[xS, HY,H]], { outward:[0,0,1], step:2 }));
+
+    // U-slot floor & walls (step 4)
+    faces.push(makeFace([[xHit,-sY,sZ],[L,-sY,sZ],[L,sY,sZ],[xHit,sY,sZ]], { outward:[0,0,1], step:4 }));
+    const swXZ = [[xHit,sZ],[L,sZ],[L,H],[xS,H]];
+    faces.push(makeFace(swXZ.map(([x,z]) => [x,-sY,z]), { outward:[0, 1,0], step:4 }));
+    faces.push(makeFace(swXZ.map(([x,z]) => [x, sY,z]), { outward:[0,-1,0], step:4 }));
+
+    const hcd = [
+      { t:'line', x1:0, y1:0, x2:5, y2:0, cls:'solid' },
+      { t:'arc', cx:17, cy:0, r:12, a0:Math.PI, a1:0, cls:'solid' },
+      { t:'poly', pts:[[29,0],[L,0],[L,H],[xS,H],[0,24],[0,0]], cls:'solid' },
+      { t:'line', x1:17, y1:12, x2:17, y2:z17, cls:'solid' },
+      { t:'line', x1:xHit, y1:sZ, x2:L, y2:sZ, cls:'hidden' }
+    ];
+    const hcc = [
+      { t:'rect', x:-HY, y:0, w:W, h:H, cls:'solid' },
+      { t:'line', x1:-wMid, y1:0, x2:-wMid, y2:z17, cls:'solid' },
+      { t:'line', x1: wMid, y1:0, x2: wMid, y2:z17, cls:'solid' },
+      { t:'line', x1:-HY, y1:z17, x2:-wMid, y2:z17, cls:'solid' },
+      { t:'line', x1: wMid, y1:z17, x2: HY, y2:z17, cls:'solid' },
+      { t:'line', x1:-wMid, y1:24, x2:wMid, y2:24, cls:'solid' },
+      { t:'line', x1:-sY, y1:H, x2:-sY, y2:sZ, cls:'solid' },
+      { t:'line', x1: sY, y1:H, x2: sY, y2:sZ, cls:'solid' },
+      { t:'line', x1:-sY, y1:sZ, x2:sY, y2:sZ, cls:'solid' },
+      { t:'line', x1:-HY, y1:12, x2:HY, y2:12, cls:'hidden' },
+      { t:'line', x1:0, y1:-4, x2:0, y2:H+5, cls:'center' }
+    ];
+    const hcbSteps = [
+      { step: 1, items: [
+        { t:'rect', x:0, y:-HY, w:L, h:W, cls:'construct' },
+        { t:'line', x1:-5, y1:0, x2:L+5, y2:0, cls:'center' }
+      ]},
+      { step: 2, items: [
+        { t:'poly', pts:[[0,-wMid],[17,-wMid],[17,-HY],[L,-HY],[L,HY],[17,HY],[17,wMid],[0,wMid],[0,-wMid]], cls:'solid' }
+      ]},
+      { step: 3, items: [
+        { t:'line', x1:xS, y1:HY, x2:xS, y2:sY, cls:'solid' },
+        { t:'line', x1:xS, y1:-sY, x2:xS, y2:-HY, cls:'solid' }
+      ]},
+      { step: 4, items: [
+        { t:'line', x1:xHit, y1:sY, x2:L, y2:sY, cls:'solid' },
+        { t:'line', x1:xHit, y1:-sY, x2:L, y2:-sY, cls:'solid' },
+        { t:'line', x1:xHit, y1:-sY, x2:xHit, y2:sY, cls:'solid' }
+      ]},
+      { step: 5, items: [
+        { t:'line', x1:5, y1:-wMid, x2:5, y2:wMid, cls:'hidden' },
+        { t:'line', x1:29, y1:-HY, x2:29, y2:HY, cls:'hidden' }
+      ]}
+    ];
+
+    const points = [
+      // Step 1
+      { name:'A', step:1, x:0,  y: HY, z:0,  hcd:[-8,7],  hcb:[-8,-7], hcc:[-8,7] },
+      { name:'B', step:1, x:L,  y: HY, z:0,  hcd:[8,7],   hcb:[8,-7],  hcc:null },
+      { name:'C', step:1, x:L,  y:-HY, z:0,  hcd:null,    hcb:[8,8],   hcc:[8,7] },
+      { name:'D', step:1, x:0,  y:-HY, z:0,  hcd:null,    hcb:[-8,8],  hcc:null },
+      // Step 2
+      { name:'E', step:2, x:0,  y: wMid, z:24, hcd:[-9,-5], hcb:[-8,-7], hcc:[-8,-6] },
+      { name:'F', step:2, x:17, y: wMid, z:z17,hcd:[0,-8],  hcb:[-7,-7], hcc:null },
+      { name:'G', step:2, x:17, y: HY,   z:z17,hcd:null,    hcb:[8,-8],  hcc:[-9,-5] },
+      { name:'H', step:2, x:0,  y:-wMid, z:24, hcd:null,    hcb:[-8,8],  hcc:[8,-6] },
+      { name:'I', step:2, x:17, y:-wMid, z:z17,hcd:null,    hcb:[-7,8],  hcc:null },
+      { name:'J', step:2, x:17, y:-HY,   z:z17,hcd:null,    hcb:[8,9],   hcc:[9,-5] },
+      // Step 3
+      { name:'K', step:3, x:xS, y: HY, z:H, hcd:[0,-8], hcb:[0,-8], hcc:null },
+      { name:'L', step:3, x:xS, y: sY, z:H, hcd:null,   hcb:[0,8],  hcc:[-7,-6] },
+      { name:'M', step:3, x:xS, y:-sY, z:H, hcd:null,   hcb:[0,-8], hcc:[7,-6] },
+      { name:'N', step:3, x:xS, y:-HY, z:H, hcd:null,   hcb:[0,8],  hcc:null },
+      // Step 4
+      { name:'P', step:4, x:xHit, y: sY, z:sZ, hcd:[-8,-7], hcb:[-8,-7], hcc:[-7,7] },
+      { name:'Q', step:4, x:L,    y: sY, z:sZ, hcd:null,    hcb:[8,-7],  hcc:null },
+      { name:'R', step:4, x:L,    y:-sY, z:sZ, hcd:null,    hcb:[8,8],   hcc:null },
+      { name:'S', step:4, x:xHit, y:-sY, z:sZ, hcd:null,    hcb:[-8,8],  hcc:[7,7] },
+      // Step 5
+      { name:'T', step:5, x:5,  y: wMid, z:0, hcd:[-5,8], hcb:[-7,-7], hcc:null },
+      { name:'U', step:5, x:5,  y:-wMid, z:0, hcd:null,   hcb:[-7,8],  hcc:null },
+      { name:'V', step:5, x:29, y: HY,   z:0, hcd:[5,8],  hcb:[7,-7],  hcc:null },
+      { name:'W', step:5, x:29, y:-HY,   z:0, hcd:null,   hcb:[7,8],   hcc:null }
+    ];
+
+    const raysByStep = {
+      1: [{from:'hcd',x:0,z:0},{from:'hcd',x:L,z:0},{from:'hcc',y:HY,z:0},{from:'hcc',y:-HY,z:0}],
+      2: [{from:'hcd',x:17,z:12},{from:'hcc',y:wMid,z:0},{from:'hcc',y:-wMid,z:0}],
+      3: [{from:'hcd',x:xS,z:H},{from:'hcc',y:sY,z:sZ},{from:'hcc',y:-sY,z:sZ}],
+      4: [{from:'hcd',x:xHit,z:sZ},{from:'hcc',y:sY,z:sZ},{from:'hcc',y:-sY,z:sZ}],
+      5: [{from:'hcd',x:5,z:0},{from:'hcd',x:29,z:0}]
+    };
+    const dims = [
+      { view:'hcd', x1:0, y1:0, x2:L, y2:0, off:-8, text:'34' },
+      { view:'hcd', x1:0, y1:0, x2:0, y2:24, off:-7.5, text:'24' },
+      { view:'hcd', x1:0, y1:24, x2:17, y2:24, off:27, text:'17' },
+      { view:'hcd', x1:xS, y1:H, x2:L, y2:H, off:6.5, text:'12' },
+      { view:'hcd', x1:L, y1:0, x2:L, y2:H, off:8, text:'48' },
+      { view:'hcc', x1:HY, y1:0, x2:-HY, y2:0, off:-8, text:'34' },
+      { view:'hcc', x1:wMid, y1:0, x2:-wMid, y2:0, off:-4, text:'18' },
+      { view:'hcc', x1:sY, y1:H, x2:-sY, y2:H, off:6.5, text:'8' }
+    ];
+
+    const isoOverlays = (step) => {
+      const lines = [], pts = [];
+      if (step === 2) {
+        pts.push({ p:[0,-wMid,24], t:'(0,24)' }, { p:[xS,-HY,H], t:'(22,48)' }, { p:[17,-wMid,z17], t:'x=17' });
+        lines.push({ a:[0,-wMid,24], b:[xS,-wMid,H], cls:'ray' });
+      }
+      if (step === 3) {
+        pts.push({ p:[17,-wMid,0], t:'O(R12)' }, { p:[5,-wMid,0], t:'5' }, { p:[29,-HY,0], t:'29' });
+        lines.push({ a:[17,-wMid,0], b:[17,-wMid,12], cls:'ray' });
+        lines.push({ a:[17,-wMid,12], b:[17,-HY,12], cls:'ray' });
+      }
+      if (step === 4) {
+        pts.push({ p:[xHit,-sY,sZ], t:'x=5,5' }, { p:[L,-sY,sZ], t:'z=30' });
+        lines.push({ a:[xHit,-sY,sZ], b:[L,-sY,sZ], cls:'ray' });
+      }
+      if (step === 5) {
+        pts.push({ p:[5,-wMid,0], t:'x=5' }, { p:[29,-HY,0], t:'x=29' });
+      }
+      return { lines, pts };
+    };
+
+    const steps = [
+      {
+        short: 'Khung bao',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">A₁, B₁</span> ∩ <span class="pt-chip">A₃, C₃</span> (45°) → <span class="pt-chip">A₂ B₂ C₂ D₂</span>.</li>
+          <li>Nối mảnh: <span class="seg-chip">A₂–B₂–C₂–D₂–A₂</span> (34×34). Kẻ trục ngang.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Kẻ 3 trục <b>O'X', O'Y', O'Z'</b> (<b>120°</b>), dựng hộp bao <b>34×34×48</b>.</li>
+        </ul>`
+      },
+      {
+        short: 'Chữ T & vát',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">F₁</span> (x=17) ∩ <span class="pt-chip">E₃, G₃, H₃, J₃</span> → <span class="pt-chip">E₂..J₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">E₂–F₂–G₂–B₂–C₂–J₂–I₂–H₂–E₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đo <b>x=17</b>, phần trước rộng <b>18</b> (y=±9), sau rộng <b>34</b> (y=±17).</li>
+          <li>Nối mặt vát <b>(0,24)→(22,48)</b>; bỏ nét thừa trên mặt vát ở x=17.</li>
+        </ul>`
+      },
+      {
+        short: 'Vòm R12',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">K₁</span> (x=22) ∩ <span class="pt-chip">L₃, M₃</span> (y=±4) → <span class="pt-chip">K₂ L₂ M₂ N₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">K₂–L₂</span> <span class="seg-chip">M₂–N₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đặt tâm <b>O(17, 0)</b>, dựng cung elip <b>R12</b> (chạm đáy x=5 và x=29, đỉnh z=12).</li>
+          <li>Kéo đường sinh song song O'Y' ra phía sau xuyên suốt.</li>
+        </ul>`
+      },
+      {
+        short: 'Rãnh U',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">P₁</span> (x=5,5) ∩ <span class="pt-chip">P₃, S₃</span> (y=±4) → <span class="pt-chip">P₂ Q₂ R₂ S₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">P₂–Q₂</span> <span class="seg-chip">S₂–R₂</span> <span class="seg-chip">P₂–S₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Trên mặt đỉnh đo <b>y=±4</b> (rộng 8), sâu <b>18</b> xuống <b>z=30</b>.</li>
+          <li>Kéo mặt phẳng z=30 cắt mặt vát tại <b>x=5,5</b>; nối 2 thành đứng.</li>
+        </ul>`
+      },
+      {
+        short: 'Nét khuất',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">T₁</span> (x=5) → <span class="pt-chip">T₂, U₂</span>; gióng <span class="pt-chip">V₁</span> (x=29) → <span class="pt-chip">V₂, W₂</span>.</li>
+          <li>Nối đứt: <span class="seg-chip dash">T₂–U₂</span> <span class="seg-chip dash">V₂–W₂</span>. Không vẽ tại x=17.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đường sinh cao nhất x=17 của trụ R12 tiếp tuyến trơn nên không tạo cạnh gãy.</li>
+        </ul>`
+      },
+      {
+        short: 'Hoàn thiện',
+        hcb: `<ul class="guide-list">
+          <li>Xóa nét gióng phụ, tô đậm nét thấy, giữ nét đứt + đường tâm.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Ẩn hộp bao, tô đậm giao tuyến. Kéo chuột để xoay kiểm tra 3D.</li>
+        </ul>`
+      }
+    ];
+
+    return { name:'Bài 5', note:'34×34×48 • R12', bounds:{x0:0,x1:L,y0:-HY,y1:HY,z0:0,z1:H}, isoCenter:[L/2,0,H/2],
+      faces, hcd, hcc, hcbSteps, points, raysByStep, dims, isoOverlays, steps };
+  }
+
+  // =========================================================================
+  // BÀI 6 — 32 × 36 × 45, rãnh đuôi én 12/24 × 19, 2 tai 14 × 18
+  // =========================================================================
+  function buildBai6() {
+    const HX = 16, HY = 18, H = 45;
+    const hy = (z) => 18 - (13/45) * z;
+    const zS = 26, y26 = hy(zS), y18 = hy(18), yT = 5;
+    const xW = 7, xST = 6, xSB = 12;
+
+    const faces = [];
+
+    // Bottom face
+    faces.push(makeFace([[-HX,-HY,0],[HX,-HY,0],[HX,HY,0],[-HX,HY,0]], { outward:[0,0,-1], step:2 }));
+    // Left/Right trapezoid outer faces
+    faces.push(makeFace([[ HX,-HY,0],[ HX,HY,0],[ HX,yT,H],[ HX,-yT,H]], { outward:[ 1,0,0], step:2 }));
+    faces.push(makeFace([[-HX, HY,0],[-HX,-HY,0],[-HX,-yT,H],[-HX,yT,H]], { outward:[-1,0,0], step:2 }));
+
+    // Step 2 preview solid slope (no wings, no slot)
+    for (const s of [-1, 1]) {
+      const f = makeFace([[-HX,s*HY,0],[HX,s*HY,0],[HX,s*yT,H],[-HX,s*yT,H]], { outward:[0,s*45,13], step:2 });
+      f.maxStep = 2; faces.push(f);
+    }
+    const tFull = makeFace([[-HX,-yT,H],[HX,-yT,H],[HX,yT,H],[-HX,yT,H]], { outward:[0,0,1], step:2 });
+    tFull.maxStep = 3; faces.push(tFull);
+
+    // Step 3 slope before dovetail (with wing cutout at x:-7..7, z:0..18)
+    for (const s of [-1, 1]) {
+      const out = [0, s*45, 13];
+      // Lower left & right flanking (NO seam at x=±7 z=18..26; NO seam at z=26!)
+      const flL = makeFace([[-HX,s*HY,0],[-xW,s*HY,0],[-xW,s*yT,H],[-HX,s*yT,H]], { outward:out, step:3, edges:[[0,1],[2,3],[3,0]] });
+      flL.maxStep = 3; faces.push(flL);
+      const flR = makeFace([[ xW,s*HY,0],[ HX,s*HY,0],[ HX,s*yT,H],[ xW,s*yT,H]], { outward:out, step:3, edges:[[0,1],[1,2],[2,3]] });
+      flR.maxStep = 3; faces.push(flR);
+      const flC = makeFace([[-xW,s*y18,18],[xW,s*y18,18],[xW,s*yT,H],[-xW,s*yT,H]], { outward:out, step:3, edges:[[0,1],[2,3]] });
+      flC.maxStep = 3; faces.push(flC);
+    }
+
+    // Final slanted faces (Step 4+) — ZERO extra coplanar seams!
+    for (const s of [-1, 1]) {
+      const out = [0, s*45, 13];
+      // Lower left flanking (z:0..26, x:-16..-7) — stroke bottom [0,1] & outer left [3,0] ONLY
+      faces.push(makeFace([[-HX,s*HY,0],[-xW,s*HY,0],[-xW,s*y26,zS],[-HX,s*y26,zS]],
+        { outward:out, step:4, edges:[[0,1],[3,0]] }));
+      // Lower right flanking (z:0..26, x:7..16) — stroke bottom [0,1] & outer right [1,2] ONLY
+      faces.push(makeFace([[xW,s*HY,0],[HX,s*HY,0],[HX,s*y26,zS],[xW,s*y26,zS]],
+        { outward:out, step:4, edges:[[0,1],[1,2]] }));
+      // Center band above wing (z:18..26, x:-7..7) — stroke z=18 [0,1] & z=26 [2,3] ONLY
+      faces.push(makeFace([[-xW,s*y18,18],[xW,s*y18,18],[xW,s*y26,zS],[-xW,s*y26,zS]],
+        { outward:out, step:4, edges:[[0,1],[2,3]] }));
+      // Upper left prong (z:26..45) — stroke dovetail slanted [1,2], top [2,3], outer left [3,0] ONLY
+      faces.push(makeFace([[-HX,s*y26,zS],[-xSB,s*y26,zS],[-xST,s*yT,H],[-HX,s*yT,H]],
+        { outward:out, step:4, edges:[[1,2],[2,3],[3,0]] }));
+      // Upper right prong (z:26..45)
+      faces.push(makeFace([[xSB,s*y26,zS],[HX,s*y26,zS],[HX,s*yT,H],[xST,s*yT,H]],
+        { outward:out, step:4, edges:[[1,2],[2,3],[3,0]] }));
+    }
+
+    // Top flat rectangles (step 4)
+    faces.push(makeFace([[-HX,-yT,H],[-xST,-yT,H],[-xST,yT,H],[-HX,yT,H]], { outward:[0,0,1], step:4 }));
+    faces.push(makeFace([[ xST,-yT,H],[ HX,-yT,H],[ HX,yT,H],[ xST,yT,H]], { outward:[0,0,1], step:4 }));
+
+    // Dovetail floor & slanted inner walls (step 4)
+    faces.push(makeFace([[-xSB,-y26,zS],[xSB,-y26,zS],[xSB,y26,zS],[-xSB,y26,zS]], { outward:[0,0,1], step:4 }));
+    faces.push(makeFace([[-xSB,-y26,zS],[-xSB,y26,zS],[-xST,yT,H],[-xST,-yT,H]], { outward:[ 19,0,-6], step:4 }));
+    faces.push(makeFace([[ xSB, y26,zS],[ xSB,-y26,zS],[ xST,-yT,H],[ xST,yT,H]], { outward:[-19,0,-6], step:4 }));
+
+    // Protruding central wings (step 3)
+    for (const s of [-1, 1]) {
+      faces.push(makeFace([[-xW,s*HY,0],[xW,s*HY,0],[xW,s*HY,18],[-xW,s*HY,18]], { outward:[0,s,0], step:3 }));
+      faces.push(makeFace([[-xW,s*HY,18],[xW,s*HY,18],[xW,s*y18,18],[-xW,s*y18,18]], { outward:[0,0,1], step:3 }));
+      faces.push(makeFace([[-xW,s*HY,0],[-xW,s*HY,18],[-xW,s*y18,18]], { outward:[-1,0,0], step:3 }));
+      faces.push(makeFace([[ xW,s*HY,0],[ xW,s*HY,18],[ xW,s*y18,18]], { outward:[ 1,0,0], step:3 }));
+    }
+
+    const hcd = [
+      { t:'poly', pts:[[-HX,0],[HX,0],[HX,H],[xST,H],[xSB,zS],[-xSB,zS],[-xST,H],[-HX,H],[-HX,0]], cls:'solid' },
+      { t:'poly', pts:[[-xW,0],[-xW,18],[xW,18],[xW,0]], cls:'solid' },
+      { t:'line', x1:0, y1:-4, x2:0, y2:H+5, cls:'center' }
+    ];
+    const hcc = [
+      { t:'poly', pts:[[-HY,0],[HY,0],[yT,H],[-yT,H],[-HY,0]], cls:'solid' },
+      { t:'poly', pts:[[-HY,0],[-HY,18],[-y18,18]], cls:'solid' },
+      { t:'poly', pts:[[ HY,0],[ HY,18],[ y18,18]], cls:'solid' },
+      { t:'line', x1:-y26, y1:zS, x2:y26, y2:zS, cls:'hidden' },
+      { t:'line', x1:0, y1:-4, x2:0, y2:H+5, cls:'center' }
+    ];
+    const hcbSteps = [
+      { step: 1, items: [
+        { t:'rect', x:-HX, y:-HY, w:2*HX, h:2*HY, cls:'construct' },
+        { t:'line', x1:-HX-5, y1:0, x2:HX+5, y2:0, cls:'center' },
+        { t:'line', x1:0, y1:-HY-5, x2:0, y2:HY+5, cls:'center' }
+      ]},
+      { step: 2, items: [
+        { t:'rect', x:-HX, y:-HY, w:2*HX, h:2*HY, cls:'solid' },
+        { t:'line', x1:-HX, y1:yT, x2:HX, y2:yT, cls:'construct' },
+        { t:'line', x1:-HX, y1:-yT, x2:HX, y2:-yT, cls:'construct' }
+      ]},
+      { step: 3, items: [
+        { t:'line', x1:-HX, y1:yT, x2:-xST, y2:yT, cls:'solid' },
+        { t:'line', x1: xST, y1:yT, x2: HX, y2:yT, cls:'solid' },
+        { t:'line', x1:-HX, y1:-yT, x2:-xST, y2:-yT, cls:'solid' },
+        { t:'line', x1: xST, y1:-yT, x2: HX, y2:-yT, cls:'solid' },
+        { t:'poly', pts:[[-xW,HY],[-xW,y18],[xW,y18],[xW,HY]], cls:'solid' },
+        { t:'poly', pts:[[-xW,-HY],[-xW,-y18],[xW,-y18],[xW,-HY]], cls:'solid' }
+      ]},
+      { step: 4, items: [
+        { t:'line', x1:-xST, y1:-yT, x2:-xST, y2:yT, cls:'solid' },
+        { t:'line', x1: xST, y1:-yT, x2: xST, y2:yT, cls:'solid' },
+        { t:'line', x1:-xST, y1: yT, x2:-xSB, y2: y26, cls:'solid' },
+        { t:'line', x1: xST, y1: yT, x2: xSB, y2: y26, cls:'solid' },
+        { t:'line', x1:-xST, y1:-yT, x2:-xSB, y2:-y26, cls:'solid' },
+        { t:'line', x1: xST, y1:-yT, x2: xSB, y2:-y26, cls:'solid' },
+        { t:'line', x1:-xSB, y1: y26, x2: xSB, y2: y26, cls:'solid' },
+        { t:'line', x1:-xSB, y1:-y26, x2: xSB, y2:-y26, cls:'solid' }
+      ]},
+      { step: 5, items: [
+        { t:'line', x1:-xSB, y1:-y26, x2:-xSB, y2:y26, cls:'hidden' },
+        { t:'line', x1: xSB, y1:-y26, x2: xSB, y2:y26, cls:'hidden' }
+      ]}
+    ];
+
+    const points = [
+      // Step 1
+      { name:'A', step:1, x:-HX, y: HY, z:0, hcd:[-8,7], hcb:[-8,-7], hcc:[-8,7] },
+      { name:'B', step:1, x: HX, y: HY, z:0, hcd:[8,7],  hcb:[8,-7],  hcc:null },
+      { name:'C', step:1, x: HX, y:-HY, z:0, hcd:null,   hcb:[8,8],   hcc:[8,7] },
+      { name:'D', step:1, x:-HX, y:-HY, z:0, hcd:null,   hcb:[-8,8],  hcc:null },
+      // Step 2
+      { name:'E', step:2, x:-HX, y: yT, z:H, hcd:[-8,-6], hcb:[-8,-5], hcc:[-7,-6] },
+      { name:'H', step:2, x: HX, y: yT, z:H, hcd:[8,-6],  hcb:[8,-5],  hcc:null },
+      { name:"E'",step:2, x:-HX, y:-yT, z:H, hcd:null,    hcb:[-8,6],  hcc:[7,-6] },
+      { name:"H'",step:2, x: HX, y:-yT, z:H, hcd:null,    hcb:[8,6],   hcc:null },
+      // Step 3
+      { name:'I', step:3, x:-xW, y: HY,  z:18, hcd:[-8,-5], hcb:[-7,-7], hcc:null },
+      { name:'J', step:3, x:-xW, y: y18, z:18, hcd:null,    hcb:[-7,6],  hcc:[-8,-6] },
+      { name:'K', step:3, x: xW, y: y18, z:18, hcd:null,    hcb:[7,6],   hcc:null },
+      { name:'L', step:3, x: xW, y: HY,  z:18, hcd:[8,-5],  hcb:[7,-7],  hcc:null },
+      { name:"I'",step:3, x:-xW, y:-HY,  z:18, hcd:null,    hcb:[-7,8],  hcc:null },
+      { name:"J'",step:3, x:-xW, y:-y18, z:18, hcd:null,    hcb:[-7,-6], hcc:[8,-6] },
+      { name:"K'",step:3, x: xW, y:-y18, z:18, hcd:null,    hcb:[7,-6],  hcc:null },
+      { name:"L'",step:3, x: xW, y:-HY,  z:18, hcd:null,    hcb:[7,8],   hcc:null },
+      // Step 4
+      { name:'F', step:4, x:-xST, y: yT,  z:H,  hcd:[-7,-7], hcb:[-7,-6], hcc:null },
+      { name:'G', step:4, x: xST, y: yT,  z:H,  hcd:[7,-7],  hcb:[7,-6],  hcc:null },
+      { name:"F'",step:4, x:-xST, y:-yT,  z:H,  hcd:null,    hcb:[-7,7],  hcc:null },
+      { name:"G'",step:4, x: xST, y:-yT,  z:H,  hcd:null,    hcb:[7,7],   hcc:null },
+      { name:'M', step:4, x:-xSB, y: y26, z:zS, hcd:[-9,6],  hcb:[-9,-5], hcc:[-8,-6] },
+      { name:'N', step:4, x: xSB, y: y26, z:zS, hcd:[9,6],   hcb:[9,-5],  hcc:null },
+      { name:'P', step:4, x: xSB, y:-y26, z:zS, hcd:null,    hcb:[9,7],   hcc:[8,-6] },
+      { name:'Q', step:4, x:-xSB, y:-y26, z:zS, hcd:null,    hcb:[-9,7],  hcc:null }
+    ];
+
+    const raysByStep = {
+      1: [{from:'hcd',x:-HX,z:0},{from:'hcd',x:HX,z:0},{from:'hcc',y:HY,z:0},{from:'hcc',y:-HY,z:0}],
+      2: [{from:'hcc',y:yT,z:H},{from:'hcc',y:-yT,z:H}],
+      3: [{from:'hcd',x:-xW,z:18},{from:'hcd',x:xW,z:18},{from:'hcc',y:y18,z:18},{from:'hcc',y:-y18,z:18}],
+      4: [{from:'hcd',x:-xST,z:H},{from:'hcd',x:xST,z:H},{from:'hcd',x:-xSB,z:zS},{from:'hcd',x:xSB,z:zS},{from:'hcc',y:y26,z:zS},{from:'hcc',y:-y26,z:zS}],
+      5: [{from:'hcd',x:-xSB,z:zS},{from:'hcd',x:xSB,z:zS}]
+    };
+    const dims = [
+      { view:'hcd', x1:-HX, y1:0, x2:HX, y2:0, off:-8, text:'32' },
+      { view:'hcd', x1:-xW, y1:0, x2:xW, y2:0, off:-4, text:'14' },
+      { view:'hcd', x1:-xST, y1:H, x2:xST, y2:H, off:6.5, text:'12' },
+      { view:'hcd', x1:-xSB, y1:zS, x2:xSB, y2:zS, off:-4, text:'24' },
+      { view:'hcd', x1:-HX, y1:0, x2:-HX, y2:H, off:-8, text:'45' },
+      { view:'hcc', x1:HY, y1:0, x2:-HY, y2:0, off:-8, text:'36' },
+      { view:'hcc', x1:yT, y1:H, x2:-yT, y2:H, off:6.5, text:'10' },
+      { view:'hcc', x1:HY, y1:0, x2:HY, y2:18, off:-7.5, text:'18' }
+    ];
+
+    const isoOverlays = (step) => {
+      const lines = [], pts = [];
+      if (step === 2) {
+        pts.push({ p:[-HX,-yT,H], t:'y=-5' }, { p:[-HX,yT,H], t:'y=+5' }, { p:[-HX,-HY,0], t:'-18' });
+        lines.push({ a:[-HX,-HY,0], b:[-HX,-yT,H], cls:'ray' });
+        lines.push({ a:[-HX, HY,0], b:[-HX, yT,H], cls:'ray' });
+      }
+      if (step === 3) {
+        pts.push({ p:[-xW,-HY,18], t:'x=-7,z=18' }, { p:[xW,-y18,18], t:'y=-12,8' });
+        lines.push({ a:[-xW,-HY,18], b:[xW,-HY,18], cls:'ray' });
+      }
+      if (step === 4) {
+        pts.push({ p:[-xST,-yT,H], t:'-6' }, { p:[xST,-yT,H], t:'+6' });
+        pts.push({ p:[-xSB,-y26,zS], t:'-12, z=26' }, { p:[xSB,-y26,zS], t:'+12' });
+        lines.push({ a:[-xST,-yT,H], b:[-xSB,-y26,zS], cls:'ray' });
+        lines.push({ a:[ xST,-yT,H], b:[ xSB,-y26,zS], cls:'ray' });
+      }
+      if (step === 5) {
+        pts.push({ p:[-xSB,-y26,zS], t:'x=-12' }, { p:[xSB,-y26,zS], t:'x=+12' });
+        lines.push({ a:[-xSB,-y26,zS], b:[-xSB,y26,zS], cls:'dash' });
+        lines.push({ a:[ xSB,-y26,zS], b:[ xSB,y26,zS], cls:'dash' });
+      }
+      return { lines, pts };
+    };
+
+    const steps = [
+      {
+        short: 'Khung bao',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">A₁, B₁</span> ∩ <span class="pt-chip">A₃, C₃</span> (45°) → <span class="pt-chip">A₂ B₂ C₂ D₂</span>.</li>
+          <li>Nối mảnh: <span class="seg-chip">A₂–B₂–C₂–D₂–A₂</span> (32×36). Kẻ 2 trục đối xứng.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Kẻ 3 trục <b>O'X', O'Y', O'Z'</b> (<b>120°</b>), dựng hộp bao <b>32×36×45</b>.</li>
+        </ul>`
+      },
+      {
+        short: 'Khối vát',
+        hcb: `<ul class="guide-list">
+          <li>Tô đậm đáy <span class="seg-chip">A₂–B₂–C₂–D₂–A₂</span>.</li>
+          <li>Gióng <span class="pt-chip">E₃, E'₃</span> (y=±5) qua 45° → kẻ mảnh <span class="pt-chip">E₂–H₂</span>, <span class="pt-chip">E'₂–H'₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Mặt đỉnh (z=45): đo <b>y=±5</b> (rộng 10).</li>
+          <li>Hai mặt hông x=±16: nối <b>(±18,0)→(±5,45)</b> thành khối lăng trụ hình thang.</li>
+        </ul>`
+      },
+      {
+        short: '2 tai bên',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">I₁, L₁</span> (x=±7) ∩ <span class="pt-chip">J₃, J'₃</span> (y=±12,8) → <span class="pt-chip">I₂..L₂</span>, <span class="pt-chip">I'₂..L'₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">I₂–J₂–K₂–L₂</span> <span class="seg-chip">I'₂–J'₂–K'₂–L'₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đo <b>x=±7</b> (rộng 14), cao <b>z=18</b>, kéo ra tới <b>y=±18</b>.</li>
+          <li>Nối thành 2 tai tam giác chạm mặt vát tại <b>y=±12,8</b>.</li>
+        </ul>`
+      },
+      {
+        short: 'Đuôi én',
+        hcb: `<ul class="guide-list">
+          <li>Gióng <span class="pt-chip">F₁, G₁</span> (x=±6), <span class="pt-chip">M₁, N₁</span> (x=±12) ∩ <span class="pt-chip">M₃, P₃</span> (y=±10,49) → <span class="pt-chip">F₂, G₂, F'₂, G'₂</span> và <span class="pt-chip">M₂ N₂ P₂ Q₂</span>.</li>
+          <li>Nối đậm: <span class="seg-chip">F₂–F'₂</span> <span class="seg-chip">G₂–G'₂</span> <span class="seg-chip">F₂–M₂</span> <span class="seg-chip">G₂–N₂</span> <span class="seg-chip">F'₂–Q₂</span> <span class="seg-chip">G'₂–P₂</span> <span class="seg-chip">M₂–N₂</span> <span class="seg-chip">Q₂–P₂</span>.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Đỉnh (z=45): đo <b>x=±6</b>. Mặt vát tại <b>z=26</b>: đo <b>x=±12</b>, <b>y=±10,49</b>.</li>
+          <li>Nối (±6,±5,45)→(±12,±10,49) và nối đáy phẳng z=26.</li>
+        </ul>`
+      },
+      {
+        short: 'Nét khuất',
+        hcb: `<ul class="guide-list">
+          <li>Hai cạnh đáy rãnh (x=±12) bị vai trên che: nối đứt <span class="seg-chip dash">M₂–Q₂</span> <span class="seg-chip dash">N₂–P₂</span> (dừng tại y=±10,49).</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Hai cạnh đáy rãnh đuôi én bị khuất bên trong, không vẽ trên trục đo chuẩn.</li>
+        </ul>`
+      },
+      {
+        short: 'Hoàn thiện',
+        hcb: `<ul class="guide-list">
+          <li>Xóa nét gióng phụ, tô đậm nét thấy, giữ nét đứt + trục đối xứng.</li>
+        </ul>`,
+        iso: `<ul class="guide-list">
+          <li>Ẩn hộp bao, tô đậm giao tuyến. Kéo chuột để xoay kiểm tra 3D.</li>
+        </ul>`
+      }
+    ];
+
+    return { name:'Bài 6', note:'32×36×45 • Đuôi én', bounds:{x0:-HX,x1:HX,y0:-HY,y1:HY,z0:0,z1:H}, isoCenter:[0,0,H/2],
+      faces, hcd, hcc, hcbSteps, points, raysByStep, dims, isoOverlays, steps };
+  }
+
+  const PROBLEMS = { bai3: buildBai3(), bai5: buildBai5(), bai6: buildBai6() };
+
+  // =========================================================================
+  // STATE
+  // =========================================================================
+  let currentId = 'bai3', stepIndex = 0, stepProgress = 0, isPlaying = true, speed = 1;
+  let showRays = true, showPts = true, showDims = true;
+  let showBox = true, showIsoGuide = true, showShade = true;
+  let az = ISO_AZ, el = ISO_EL, dragging = false, lastPtr = { x:0, y:0 };
+  const STEP_MS = 4800;
+  let lastT = performance.now();
+
+  const orthoCanvas = document.getElementById('orthoCanvas');
+  const isoCanvas = document.getElementById('isoCanvas');
+  const oCtx = orthoCanvas.getContext('2d');
+  const iCtx = isoCanvas.getContext('2d');
+
+  const elPlay = document.getElementById('btnPlay');
+  const elPills = document.getElementById('stepPills');
+  const elHcbGuide = document.getElementById('hcbGuide');
+  const elIsoGuide = document.getElementById('isoGuide');
+  const elHcbTag = document.getElementById('hcbStepTag');
+  const elIsoTag = document.getElementById('isoStepTag');
+  const elOrthoNote = document.getElementById('orthoNote');
+  const elIsoBadge = document.getElementById('isoBadge');
+
+  function resize(cv) {
+    const r = cv.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(100, Math.round(r.width)), h = Math.max(100, Math.round(r.height));
+    if (cv.width !== w*dpr || cv.height !== h*dpr) { cv.width = w*dpr; cv.height = h*dpr; }
+    return { w, h, dpr };
+  }
+
+  function updateUI() {
+    const prob = PROBLEMS[currentId];
+    const st = prob.steps[stepIndex];
+    elOrthoNote.textContent = prob.note;
+    elHcbTag.textContent = `B${stepIndex+1}/6`;
+    elIsoTag.textContent = `B${stepIndex+1}/6`;
+    elHcbGuide.innerHTML = st.hcb;
+    elIsoGuide.innerHTML = st.iso;
+    elPlay.textContent = isPlaying ? '⏸ Dừng' : '▶ Phát';
+
+    if (elPills.children.length !== 6) {
+      elPills.innerHTML = '';
+      prob.steps.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.className = 'pill';
+        b.innerHTML = `<span>${i+1}. ${s.short}</span><div class="pill-bar"></div>`;
+        b.addEventListener('click', () => { stepIndex = i; stepProgress = 0; updateUI(); });
+        elPills.appendChild(b);
+      });
+    } else {
+      prob.steps.forEach((s, i) => elPills.children[i].querySelector('span').textContent = `${i+1}. ${s.short}`);
+    }
+    Array.from(elPills.children).forEach((p, i) => {
+      p.classList.toggle('active', i === stepIndex);
+      p.classList.toggle('done', i < stepIndex);
+      p.querySelector('.pill-bar').style.width = i < stepIndex ? '100%' : (i === stepIndex ? `${Math.round(stepProgress*100)}%` : '0%');
+    });
+    const exact = Math.abs(az - ISO_AZ) < 0.01 && Math.abs(el - ISO_EL) < 0.01;
+    elIsoBadge.textContent = exact ? 'p = q = r = 1' : 'Xoay 3D';
+  }
+
+  // =========================================================================
+  // 2D ORTHOGRAPHIC RENDERER
+  // =========================================================================
+  function setLineStyle(ctx, cls) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (cls === 'solid') { ctx.strokeStyle='#111827'; ctx.lineWidth=2.2; ctx.setLineDash([]); }
+    else if (cls === 'hidden') { ctx.strokeStyle='#334155'; ctx.lineWidth=1.45; ctx.setLineDash([6,4]); }
+    else if (cls === 'center') { ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.0; ctx.setLineDash([12,3,2,3]); }
+    else if (cls === 'construct') { ctx.strokeStyle='#94a3b8'; ctx.lineWidth=0.95; ctx.setLineDash([4,3]); }
+  }
+
+  function partialPoly(ctx, pts, t) {
+    if (pts.length < 2 || t <= 0) return null;
+    const lens = []; let tot = 0;
+    for (let i = 0; i < pts.length-1; i++) {
+      const d = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+      lens.push(d); tot += d;
+    }
+    let rem = tot * Math.min(1, t), tip = pts[0];
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 0; i < lens.length; i++) {
+      if (rem >= lens[i]) { ctx.lineTo(pts[i+1][0], pts[i+1][1]); tip = pts[i+1]; rem -= lens[i]; }
+      else {
+        const f = lens[i] > 0 ? rem / lens[i] : 0;
+        tip = [pts[i][0]+(pts[i+1][0]-pts[i][0])*f, pts[i][1]+(pts[i+1][1]-pts[i][1])*f];
+        ctx.lineTo(tip[0], tip[1]); break;
+      }
+    }
+    ctx.stroke(); return tip;
+  }
+
+  function drawItem(ctx, it, map, t = 1, showTip = false) {
+    if (t <= 0) return;
+    ctx.save(); setLineStyle(ctx, it.cls);
+    let tip = null;
+    if (it.t === 'line') tip = partialPoly(ctx, [map(it.x1,it.y1), map(it.x2,it.y2)], t);
+    else if (it.t === 'rect') tip = partialPoly(ctx, [map(it.x,it.y),map(it.x+it.w,it.y),map(it.x+it.w,it.y+it.h),map(it.x,it.y+it.h),map(it.x,it.y)], t);
+    else if (it.t === 'poly') tip = partialPoly(ctx, it.pts.map(([x,y]) => map(x,y)), t);
+    else if (it.t === 'arc') {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = it.a0 + (it.a1 - it.a0) * (i/24);
+        pts.push(map(it.cx + it.r*Math.cos(a), it.cy + it.r*Math.sin(a)));
+      }
+      tip = partialPoly(ctx, pts, t);
+    }
+    ctx.restore();
+    if (showTip && tip && t < 1 && it.cls !== 'center') {
+      ctx.save(); ctx.fillStyle = '#0f62fe';
+      ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.8, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawDim(ctx, d, map) {
+    const p1 = map(d.x1, d.y1), p2 = map(d.x2, d.y2);
+    const dx = p2[0]-p1[0], dy = p2[1]-p1[1], len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const nx = -dy/len, ny = dx/len, off = d.off * 2.05;
+    const q1 = [p1[0]+nx*off, p1[1]+ny*off], q2 = [p2[0]+nx*off, p2[1]+ny*off];
+    const ext = Math.sign(off) * 3.5;
+    ctx.save();
+    ctx.strokeStyle = '#64748b'; ctx.fillStyle = '#0f172a'; ctx.lineWidth = 0.8; ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(p1[0],p1[1]); ctx.lineTo(q1[0]+nx*ext,q1[1]+ny*ext);
+    ctx.moveTo(p2[0],p2[1]); ctx.lineTo(q2[0]+nx*ext,q2[1]+ny*ext);
+    ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]);
+    ctx.stroke();
+    const ang = Math.atan2(q2[1]-q1[1], q2[0]-q1[0]), ah = 4;
+    for (const [tip, dir] of [[q1, ang], [q2, ang+Math.PI]]) {
+      ctx.beginPath(); ctx.moveTo(tip[0], tip[1]);
+      ctx.lineTo(tip[0]+Math.cos(dir+0.35)*ah, tip[1]+Math.sin(dir+0.35)*ah);
+      ctx.lineTo(tip[0]+Math.cos(dir-0.35)*ah, tip[1]+Math.sin(dir-0.35)*ah);
+      ctx.closePath(); ctx.fill();
+    }
+    const mx = (q1[0]+q2[0])/2, my = (q1[1]+q2[1])/2;
+    ctx.font = '600 10px -apple-system, sans-serif';
+    const tw = ctx.measureText(d.text).width;
+    ctx.fillStyle = '#fdfefe'; ctx.fillRect(mx-tw/2-2, my-5.5, tw+4, 11);
+    ctx.fillStyle = '#0f172a'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(d.text, mx, my);
+    ctx.restore();
+  }
+
+  function drawPointTag(ctx, px, py, text, dx, dy, color = '#0369a1') {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px, py, 2.7, 0, Math.PI*2); ctx.fill();
+    const tx = px + dx, ty = py + dy;
+    ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Consolas, monospace';
+    const tw = ctx.measureText(text).width;
+    ctx.fillStyle = 'rgba(253,254,254,0.92)';
+    ctx.fillRect(tx - tw/2 - 2, ty - 6, tw + 4, 12);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx, ty);
+    ctx.restore();
+  }
+
+  function renderOrtho() {
+    const { w, h, dpr } = resize(orthoCanvas);
+    const ctx = oCtx;
+    ctx.save(); ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#fdfefe'; ctx.fillRect(0, 0, w, h);
+
+    // Light grid
+    ctx.strokeStyle = '#eef2f6'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 24; x < w; x += 24) { ctx.moveTo(x,0); ctx.lineTo(x,h); }
+    for (let y = 24; y < h; y += 24) { ctx.moveTo(0,y); ctx.lineTo(w,y); }
+    ctx.stroke();
+
+    const prob = PROBLEMS[currentId];
+    const b = prob.bounds;
+    const L = b.x1 - b.x0, W = b.y1 - b.y0, H = b.z1 - b.z0;
+    const gap = 16;
+    const scale = Math.min((w - 92) / (L + gap + W), (h - 76) / (H + gap + W));
+    const ox = (w - (L + gap + W)*scale) / 2;
+    const oy = (h - (H + gap + W)*scale) / 2 + 4;
+    const gh = (gap * scale) / 2;
+    const mx = ox + L*scale + gh, my = oy + H*scale + gh;
+
+    const mapHCD = (x, z) => [ox + (x - b.x0)*scale, oy + (b.z1 - z)*scale];
+    const hccL = ox + (L + gap)*scale;
+    const mapHCC = (u, z) => [hccL + (u + W/2)*scale, oy + (b.z1 - z)*scale];
+    const hcbT = oy + (H + gap)*scale;
+    const mapHCB = (x, y) => [ox + (x - b.x0)*scale, hcbT + (b.y1 - y)*scale];
+
+    // View captions
+    ctx.font = '700 10.5px -apple-system, sans-serif';
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+    ctx.fillText('HCĐ', ox + L*scale/2, oy - 18);
+    ctx.fillText('HCC', hccL + W*scale/2, oy - 18);
+    ctx.fillStyle = '#0f62fe';
+    ctx.fillText('HCB', ox + L*scale/2, hcbT + W*scale + 20);
+
+    // 45° miter line (thin solid!)
+    const curStep = stepIndex + 1;
+    if (showRays && curStep < 6) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(2,132,199,0.55)'; ctx.lineWidth = 1.0; ctx.setLineDash([]);
+      const ml = (W + gap*0.6) * scale;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + ml, my + ml); ctx.stroke();
+      ctx.font = '600 10px sans-serif'; ctx.fillStyle = '#0284c7'; ctx.textAlign = 'left';
+      ctx.fillText('45°', mx + ml*0.62 + 7, my + ml*0.62 - 4);
+      ctx.restore();
+    }
+
+    // Given views
+    prob.hcd.forEach(it => drawItem(ctx, it, mapHCD, 1));
+    prob.hcc.forEach(it => drawItem(ctx, it, mapHCC, 1));
+
+    // Thin SOLID projection rays (nét gióng liền mảnh) for current step
+    if (showRays && curStep < 6) {
+      const rays = prob.raysByStep[curStep] || [];
+      const rT = Math.min(1, stepProgress / 0.52);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(2,132,199,0.72)'; ctx.lineWidth = 0.85; ctx.setLineDash([]);
+      for (const r of rays) {
+        if (r.from === 'hcd') {
+          partialPoly(ctx, [mapHCD(r.x, r.z), mapHCB(r.x, b.y0)], rT);
+        } else {
+          const p0 = mapHCC(-r.y, r.z);
+          const d = p0[0] - mx;
+          const pm = [mx + d, my + d];
+          const pe = [ox, pm[1]];
+          partialPoly(ctx, [p0, pm, pe], rT);
+          if (rT > 0.55) {
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.arc(pm[0], pm[1], 2.2, 0, Math.PI*2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // HCB animated steps
+    const dStart = (showRays && curStep < 6) ? 0.25 : 0;
+    const sT = Math.max(0, Math.min(1, (stepProgress - dStart) / (0.95 - dStart)));
+    for (const grp of prob.hcbSteps) {
+      if (grp.step > curStep) continue;
+      // Clean construct lines once completed (step 6 or replaced by solid)
+      const items = grp.items.filter(it => {
+        if (it.cls === 'construct' && curStep >= 4) return false;
+        return true;
+      });
+      if (grp.step < curStep) items.forEach(it => drawItem(ctx, it, mapHCB, 1, false));
+      else {
+        const n = items.length;
+        items.forEach((it, idx) => drawItem(ctx, it, mapHCB, Math.max(0, Math.min(1, sT*n - idx)), true));
+      }
+    }
+
+    // Named points for current step (A₁, A₃ → A₂)
+    if (showPts && curStep < 6) {
+      const pAlpha = Math.min(1, Math.max(0, (stepProgress - 0.1) / 0.35));
+      ctx.save(); ctx.globalAlpha = pAlpha;
+      for (const p of prob.points) {
+        if (p.step !== curStep) continue;
+        if (p.hcd) {
+          const [x, y] = mapHCD(p.x, p.z);
+          drawPointTag(ctx, x, y, p.name + '₁', p.hcd[0], p.hcd[1], '#0369a1');
+        }
+        if (p.hcc) {
+          const [x, y] = mapHCC(-p.y, p.z);
+          drawPointTag(ctx, x, y, p.name + '₃', p.hcc[0], p.hcc[1], '#059669');
+        }
+        if (p.hcb) {
+          const [x, y] = mapHCB(p.x, p.y);
+          drawPointTag(ctx, x, y, p.name + '₂', p.hcb[0], p.hcb[1], '#b91c1c');
+        }
+      }
+      ctx.restore();
+    }
+
+    if (showDims) {
+      for (const d of prob.dims) {
+        if (d.view === 'hcd') drawDim(ctx, d, mapHCD);
+        else drawDim(ctx, d, mapHCC);
+      }
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 3D ISOMETRIC RENDERER (NO COPLANAR EXTRA LINES + DETAILED STEP OVERLAYS)
+  // =========================================================================
+  function shade(n, rgb) {
+    const l1 = norm([-0.55, -0.45, 0.85]), l2 = norm([0.6, 0.2, 0.3]);
+    const k = 0.63 + 0.31*Math.max(0, dot(n, l1)) + 0.08*Math.max(0, dot(n, l2));
+    return `rgb(${Math.min(255,Math.round(rgb[0]*k))},${Math.min(255,Math.round(rgb[1]*k))},${Math.min(255,Math.round(rgb[2]*k))})`;
+  }
+
+  function renderIso() {
+    const { w, h, dpr } = resize(isoCanvas);
+    const ctx = iCtx;
+    ctx.save(); ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#fdfefe'; ctx.fillRect(0, 0, w, h);
+
+    const prob = PROBLEMS[currentId];
+    const b = prob.bounds, ctr = prob.isoCenter;
+    const basis = camBasis(az, el);
+    const diag = Math.hypot(b.x1-b.x0, b.y1-b.y0, b.z1-b.z0);
+    const scale = Math.min(w, h) * 0.72 / diag;
+    const cx = w/2, cy = h/2 + 12;
+
+    const proj = (pt) => {
+      const dx = pt[0]-ctr[0], dy = pt[1]-ctr[1], dz = pt[2]-ctr[2];
+      return [
+        cx + dot([dx,dy,dz], basis.right) * scale,
+        cy - dot([dx,dy,dz], basis.up) * scale,
+        dot([dx,dy,dz], basis.fwd)
+      ];
+    };
+
+    const curStep = stepIndex + 1;
+    const drawFrame = showBox && (curStep < 6 || dragging);
+
+    // Isometric 120° axes & bounding box
+    if (drawFrame) {
+      const orig = [b.x0, b.y0, b.z0];
+      const L = b.x1-b.x0, W = b.y1-b.y0, H = b.z1-b.z0;
+      const pO = proj(orig);
+      const axT = curStep === 1 ? Math.min(1, stepProgress/0.45) : 1;
+      const axes = [
+        { p:[b.x0+L+12, b.y0, b.z0], lb:"X'", c:'#dc2626', dim:`${L}` },
+        { p:[b.x0, b.y0+W+12, b.z0], lb:"Y'", c:'#059669', dim:`${W}` },
+        { p:[b.x0, b.y0, b.z0+H+11], lb:"Z'", c:'#0f62fe', dim:`${H}` }
+      ];
+      ctx.save(); ctx.lineWidth = 1.25; ctx.setLineDash([7,3,2,3]);
+      for (const a of axes) {
+        const pE = proj(a.p);
+        ctx.strokeStyle = a.c;
+        partialPoly(ctx, [pO, pE], axT);
+        if (axT > 0.85) {
+          ctx.setLineDash([]); ctx.fillStyle = a.c;
+          ctx.font = '700 12px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+          const ang = Math.atan2(pE[1]-pO[1], pE[0]-pO[0]);
+          ctx.fillText(a.lb, pE[0]+Math.cos(ang)*11, pE[1]+Math.sin(ang)*11);
+          ctx.setLineDash([7,3,2,3]);
+        }
+      }
+      ctx.fillStyle='#0f172a'; ctx.font='700 11px sans-serif'; ctx.textAlign='center';
+      ctx.fillText("O'", pO[0]-9, pO[1]+11);
+      ctx.restore();
+
+      const bp = [
+        [b.x0,b.y0,b.z0],[b.x1,b.y0,b.z0],[b.x1,b.y1,b.z0],[b.x0,b.y1,b.z0],
+        [b.x0,b.y0,b.z1],[b.x1,b.y0,b.z1],[b.x1,b.y1,b.z1],[b.x0,b.y1,b.z1]
+      ];
+      const be = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const bt = curStep === 1 ? Math.max(0, Math.min(1, (stepProgress-0.35)/0.6)) : 1;
+      ctx.save();
+      ctx.strokeStyle = curStep === 1 ? 'rgba(15,98,254,0.55)' : 'rgba(100,116,139,0.25)';
+      ctx.lineWidth = curStep === 1 ? 1.35 : 0.9;
+      ctx.setLineDash([4,3]);
+      be.forEach(([i,j], idx) => partialPoly(ctx, [proj(bp[i]), proj(bp[j])], curStep===1 ? Math.max(0,Math.min(1,bt*12-idx)) : 1));
+      ctx.restore();
+
+      // Box dimension labels on Step 1
+      if (curStep === 1 && stepProgress > 0.55) {
+        ctx.save();
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#0f62fe'; ctx.textAlign = 'center';
+        const mxP = proj([(b.x0+b.x1)/2, b.y0, b.z0]);
+        const myP = proj([b.x0, (b.y0+b.y1)/2, b.z0]);
+        const mzP = proj([b.x0, b.y0, (b.z0+b.z1)/2]);
+        ctx.fillText(String(L), mxP[0]+8, mxP[1]+11);
+        ctx.fillText(String(W), myP[0]-10, myP[1]+11);
+        ctx.fillText(String(H), mzP[0]-14, mzP[1]);
+        ctx.restore();
+      }
+    }
+
+    // Active faces with maxStep support (swaps preview solid seamlessly -> ZERO duplicate coplanar faces!)
+    const active = [];
+    const toCam = [-basis.fwd[0], -basis.fwd[1], -basis.fwd[2]];
+    for (const f of prob.faces) {
+      if (f.step > curStep) continue;
+      if (f.maxStep !== undefined && curStep > f.maxStep) continue;
+      if (dot(f.normal, toCam) <= -0.0005) continue;
+      const pProj = f.pts.map(proj);
+      const d = proj(centroid(f.pts))[2];
+      const alpha = (f.step === curStep && curStep > 1 && curStep < 6) ? Math.min(1, Math.max(0, stepProgress/0.6)) : 1;
+      active.push({ f, pProj, d, alpha });
+    }
+    active.sort((a, b2) => b2.d - a.d);
+
+    for (const item of active) {
+      const { f, pProj, alpha } = item;
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(pProj[0][0], pProj[0][1]);
+      for (let i = 1; i < pProj.length; i++) ctx.lineTo(pProj[i][0], pProj[i][1]);
+      ctx.closePath();
+
+      const isNew = (f.step === curStep && curStep >= 2 && curStep <= 4);
+      if (showShade) ctx.fillStyle = shade(f.normal, isNew ? [208,229,255] : [229,238,249]);
+      else ctx.fillStyle = '#fdfefe';
+      ctx.fill();
+
+      ctx.strokeStyle = isNew ? '#0f62fe' : '#111827';
+      ctx.lineWidth = curStep === 6 ? 2.15 : (isNew ? 2.0 : 1.7);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.setLineDash([]);
+      if (f.edges === null) ctx.stroke();
+      else if (f.edges.length > 0) {
+        ctx.beginPath();
+        for (const [i, j] of f.edges) { ctx.moveTo(pProj[i][0], pProj[i][1]); ctx.lineTo(pProj[j][0], pProj[j][1]); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Isometric step measurement & construction markers
+    if (showIsoGuide && curStep >= 2 && curStep <= 5) {
+      const ov = prob.isoOverlays(curStep);
+      ctx.save();
+      for (const ln of ov.lines) {
+        const pa = proj(ln.a), pb = proj(ln.b);
+        ctx.beginPath();
+        if (ln.cls === 'dash') { ctx.strokeStyle='#b45309'; ctx.lineWidth=1.4; ctx.setLineDash([5,3]); }
+        else { ctx.strokeStyle='#0284c7'; ctx.lineWidth=1.0; ctx.setLineDash([]); }
+        ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const pt of ov.pts) {
+        const pp = proj(pt.p);
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath(); ctx.arc(pp[0], pp[1], 3.1, 0, Math.PI*2); ctx.fill();
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        const tw = ctx.measureText(pt.t).width;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(pp[0]-tw/2-2, pp[1]-17, tw+4, 13);
+        ctx.fillStyle = '#991b1b'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(pt.t, pp[0], pp[1]-10.5);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // LOOP & EVENTS
+  // =========================================================================
+  function tick(now) {
+    const dt = Math.min(80, now - lastT); lastT = now;
+    if (isPlaying) {
+      stepProgress += (dt * speed) / STEP_MS;
+      if (stepProgress >= 1) {
+        if (stepIndex < 5) { stepIndex++; stepProgress = 0; updateUI(); }
+        else { stepProgress = 1; isPlaying = false; updateUI(); }
+      } else {
+        const bar = elPills.children[stepIndex]?.querySelector('.pill-bar');
+        if (bar) bar.style.width = `${Math.round(stepProgress*100)}%`;
+      }
+    }
+    renderOrtho();
+    renderIso();
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentId = b.dataset.id; stepIndex = 0; stepProgress = 0; isPlaying = true;
+    az = ISO_AZ; el = ISO_EL; updateUI();
+  }));
+  elPlay.addEventListener('click', () => {
+    if (!isPlaying && stepIndex === 5 && stepProgress >= 0.99) { stepIndex = 0; stepProgress = 0; }
+    isPlaying = !isPlaying; updateUI();
+  });
+  document.getElementById('btnPrev').addEventListener('click', () => { if (stepIndex > 0) stepIndex--; stepProgress = 0; updateUI(); });
+  document.getElementById('btnNext').addEventListener('click', () => { if (stepIndex < 5) stepIndex++; stepProgress = 0; updateUI(); });
+  document.getElementById('btnRestart').addEventListener('click', () => { stepIndex = 0; stepProgress = 0; isPlaying = true; updateUI(); });
+  document.querySelectorAll('.spd-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.spd-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); speed = parseFloat(b.dataset.spd);
+  }));
+  document.getElementById('btnRays').addEventListener('click', e => { showRays = !showRays; e.target.classList.toggle('active', showRays); });
+  document.getElementById('btnPts').addEventListener('click', e => { showPts = !showPts; e.target.classList.toggle('active', showPts); });
+  document.getElementById('btnDims').addEventListener('click', e => { showDims = !showDims; e.target.classList.toggle('active', showDims); });
+  document.getElementById('btnBox').addEventListener('click', e => { showBox = !showBox; e.target.classList.toggle('active', showBox); });
+  document.getElementById('btnIsoGuide').addEventListener('click', e => { showIsoGuide = !showIsoGuide; e.target.classList.toggle('active', showIsoGuide); });
+  document.getElementById('btnShade').addEventListener('click', e => { showShade = !showShade; e.target.classList.toggle('active', showShade); });
+  document.getElementById('btnReset').addEventListener('click', () => { az = ISO_AZ; el = ISO_EL; updateUI(); });
+
+  isoCanvas.addEventListener('pointerdown', e => { dragging = true; lastPtr = { x:e.clientX, y:e.clientY }; isoCanvas.setPointerCapture(e.pointerId); });
+  isoCanvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    az -= (e.clientX - lastPtr.x) * 0.008;
+    el = Math.max(-0.5, Math.min(1.42, el + (e.clientY - lastPtr.y) * 0.008));
+    lastPtr = { x:e.clientX, y:e.clientY }; updateUI();
+  });
+  isoCanvas.addEventListener('pointerup', () => dragging = false);
+  isoCanvas.addEventListener('pointercancel', () => dragging = false);
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); elPlay.click(); }
+    else if (e.code === 'ArrowRight') document.getElementById('btnNext').click();
+    else if (e.code === 'ArrowLeft') document.getElementById('btnPrev').click();
+  });
+
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
